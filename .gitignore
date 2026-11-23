@@ -1,0 +1,26 @@
+﻿# Logs
+logs
+*.log
+npm-debug.log*
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+
+# Node
+node_modules/
+dist/
+dist-ssr
+*.local
+
+# Vector DB (added for later)
+chroma_db/
+
+# Editor / OS
+.vscode/
+.idea
+.DS_Store

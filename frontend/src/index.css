@@ -211,10 +211,10 @@ textarea:focus-visible { outline: none; }
   animation-delay: calc(var(--i) * 70ms + 0.1s);
 }
 
-/* ---------- Cursor (fine pointers only) ---------- */
+/* ---------- Cursor (fine pointers only): custom cursor everywhere, system cursor hidden ---------- */
 
 html.has-cursor, html.has-cursor * { cursor: none !important; }
-html.has-cursor textarea { cursor: text !important; }
+html.has-cursor textarea, html.has-cursor input { cursor: none !important; }
 .cur {
   position: fixed;
   left: 0; top: 0;
@@ -227,6 +227,19 @@ html.has-cursor textarea { cursor: text !important; }
 .cur.ring { width: 26px; height: 26px; margin: -13px 0 0 -13px; color: var(--color-gold); border: 0; background: none; box-shadow: none; outline: 0; }
 .cur.ring svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .cur.ring.hot { color: var(--color-signal); }
+
+/* ---------- Non-selectable decorative text ---------- */
+
+.awaiting, .awaiting *,
+.wordmark, .wordmark *,
+.pre, .pre *,
+.reactor, .reactor *,
+.roll, .roll *,
+.fill-btn, .fill-btn *,
+.pill-caret {
+  -webkit-user-select: none;
+  user-select: none;
+}
 
 /* ---------- Chat bits ---------- */
 

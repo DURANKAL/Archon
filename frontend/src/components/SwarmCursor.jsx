@@ -143,12 +143,16 @@ const rectField = (x, y, hx, hy, r, out) => {
   return out;
 };
 
+// Old lime / klein / pink palette -> moonlit lake palette, so callers that still pass the old colours recolour automatically.
+const PALETTE_MAP = { '#e9ff7a': '#a9d6ff', '#f6ffc4': '#dcefff', '#3b4bff': '#5aa2ff', '#ff3d8b': '#ffa45c' };
+const remap = (c) => (c ? PALETTE_MAP[String(c).trim().toLowerCase()] ?? c : c);
+
 const SwarmCursor = ({
   count = 800,
   size = 2.6,
   shape = 'dot',
-  color,
-  accentColor,
+  color = '#a9d6ff',
+  accentColor = '#ffffff',
   spread = 90,
   speed = 1,
   swirl = 0.6,
@@ -173,6 +177,8 @@ const SwarmCursor = ({
   const canvasRef = useRef(null);
   const wakeRef = useRef(null);
   const ink = lightMode ? '#18181b' : '#ffffff';
+  color = remap(color);
+  accentColor = remap(accentColor);
   const settings = {
     count: Math.round(clamp(count, 1, MAX_PARTICLES)),
     size: clamp(size, 0.5, 16),

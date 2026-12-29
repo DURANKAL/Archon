@@ -43,6 +43,9 @@ export default function MessageBubble({ message }) {
             </div>
           )}
         </div>
+        {message.stopped && (
+          <div className="mt-2 text-xs italic text-mute">Stopped</div>
+        )}
         {!message.streaming && message.content && (
           <button
             onClick={copy}

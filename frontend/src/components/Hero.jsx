@@ -4,20 +4,19 @@ function Reactor() {
   return (
     <div className="reactor" aria-hidden="true">
       <svg viewBox="0 0 400 400" fill="none">
-        <circle className="ring-pulse" cx="200" cy="200" r="120" stroke="#e9ff7a" strokeWidth="1" />
-        <circle className="ring-draw" cx="200" cy="200" r="192" stroke="#3b4bff" strokeWidth="1.5" />
+        <circle className="ring-pulse" cx="200" cy="200" r="120" stroke="#dcefff" strokeWidth="1" />
+        <circle className="ring-draw" cx="200" cy="200" r="192" stroke="#8fc4ff" strokeWidth="1.5" strokeOpacity="0.55" />
         <g className="ring ring-c">
-          <circle cx="200" cy="200" r="172" stroke="#3b4bff" strokeWidth="5" strokeDasharray="0.1 14" strokeLinecap="round" />
+          <circle cx="200" cy="200" r="172" stroke="#dcefff" strokeWidth="3.5" strokeDasharray="0.1 12" strokeLinecap="round" />
         </g>
         <g className="ring ring-a">
-          <circle cx="200" cy="200" r="150" stroke="#e9ff7a" strokeWidth="2.5" strokeDasharray="90 60 14 60" strokeLinecap="round" />
-          <circle cx="200" cy="50" r="5" fill="#e9ff7a" />
+          <circle cx="200" cy="200" r="150" stroke="#e8f4ff" strokeWidth="3" strokeDasharray="90 60 14 60" strokeLinecap="round" />
         </g>
         <g className="ring ring-b">
-          <circle cx="200" cy="200" r="124" stroke="#3b4bff" strokeWidth="1.5" />
-          <circle cx="200" cy="76" r="7" fill="#ff3d8b" />
+          <circle cx="200" cy="200" r="124" stroke="#a9d6ff" strokeWidth="1.5" strokeOpacity="0.7" />
+          <circle className="orb" cx="200" cy="76" r="8" fill="#bfe2ff" />
         </g>
-        <circle cx="200" cy="200" r="98" stroke="#1d2370" strokeWidth="1.5" />
+        <circle cx="200" cy="200" r="98" stroke="#a9d6ff" strokeWidth="1" strokeOpacity="0.35" />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">
         <h1 className="awaiting">

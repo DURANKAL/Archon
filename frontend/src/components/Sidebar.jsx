@@ -1,7 +1,9 @@
 import ArchonMark from './ArchonMark'
 import { CloseIcon, PlusIcon, TrashIcon } from './Icons'
+import { Bolt } from './AutomationIcons'
 
-export default function Sidebar({ chats, activeId, onNew, onSelect, onDelete, open, onClose }) {
+export default function Sidebar({ chats, activeId, view = 'chat', onNew, onSelect, onDelete, open, onClose, onOpenUsage, onOpenDevices, onOpenAutomations }) {
+  const onAutomations = view === 'automations'
   return (
     <>
       {/* Mobile scrim */}
@@ -28,8 +30,8 @@ export default function Sidebar({ chats, activeId, onNew, onSelect, onDelete, op
           </button>
         </div>
 
-        {/* New conversation */}
-        <div className="px-4 pb-4">
+        {/* New conversation, Automations */}
+        <div className="space-y-2 px-4 pb-4">
           <button
             onClick={() => {
               onNew()
@@ -39,6 +41,19 @@ export default function Sidebar({ chats, activeId, onNew, onSelect, onDelete, op
           >
             <PlusIcon className="text-gold" />
             <span className="roll"><span data-t="New conversation">New conversation</span></span>
+          </button>
+          <button
+            onClick={() => {
+              onOpenAutomations?.()
+              onClose()
+            }}
+            aria-current={onAutomations ? 'page' : undefined}
+            className={`rollhost flex w-full items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium text-text transition-colors hover:border-gold/60 hover:bg-klein/25 ${
+              onAutomations ? 'border-gold/70 bg-klein/25' : 'border-line bg-card'
+            }`}
+          >
+            <Bolt width={16} height={16} className="text-gold" />
+            <span className="roll"><span data-t="Automations">Automations</span></span>
           </button>
         </div>
 
@@ -74,8 +89,8 @@ export default function Sidebar({ chats, activeId, onNew, onSelect, onDelete, op
                 <button
                   onClick={() => onDelete(c.id)}
                   aria-label={`Delete ${c.title}`}
-                  className={`mr-1.5 rounded-full p-1.5 text-mute transition-colors hover:text-danger ${
-                    isActive ? '' : 'opacity-0 focus-visible:opacity-100 group-hover:opacity-100'
+                  className={`mr-1.5 rounded-full p-1.5 text-mute transition-colors [@media(pointer:coarse)]:p-2.5 hover:text-danger ${
+                    isActive ? '' : 'opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100'
                   }`}
                 >
                   <TrashIcon />
@@ -85,13 +100,37 @@ export default function Sidebar({ chats, activeId, onNew, onSelect, onDelete, op
           })}
         </nav>
 
-        {/* Status */}
-        <div className="border-t border-line px-5 py-4">
-          <div className="flex items-center gap-2 text-[13px] font-medium text-text">
-            <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-            Simulation mode
-          </div>
-          <p className="mt-1 text-[13px] text-mute">Replies are sample text until the backend is connected.</p>
+        {/* Providers and usage */}
+        <div className="border-t border-line px-4 py-4">
+          <button
+            onClick={() => {
+              onOpenUsage?.()
+              onClose()
+            }}
+            className="rollhost flex w-full items-center justify-between gap-2 rounded-full border border-line bg-card px-4 py-2.5 text-sm font-medium text-text transition-colors hover:border-gold/60 hover:bg-klein/25"
+          >
+            <span className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+              <span className="roll"><span data-t="Providers &amp; usage">Providers &amp; usage</span></span>
+            </span>
+            <span aria-hidden="true" className="text-mute">↗</span>
+          </button>
+          <p className="mt-2 px-2 text-[12px] leading-relaxed text-mute">
+            Quota, reset times and discontinued models.
+          </p>
+          <button
+            onClick={() => {
+              onOpenDevices?.()
+              onClose()
+            }}
+            className="rollhost mt-3 flex w-full items-center justify-between gap-2 rounded-full border border-line bg-card px-4 py-2.5 text-sm font-medium text-text transition-colors hover:border-gold/60 hover:bg-klein/25"
+          >
+            <span className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-klein" />
+              <span className="roll"><span data-t="Devices">Devices</span></span>
+            </span>
+            <span aria-hidden="true" className="text-mute">↗</span>
+          </button>
         </div>
       </aside>
     </>

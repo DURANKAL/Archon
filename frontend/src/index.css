@@ -1,33 +1,34 @@
 @import "tailwindcss";
 
 /*
-  Five colours:
-  night #070817 · klein #3b4bff · lemon #e9ff7a · bloom #ff3d8b · paper #eceeff
-  Old token names are kept so Sidebar recolours without edits ("gold" = lemon).
+  Moonlit lake palette
+  night #070d1f · ice #a9d6ff · frost #e8f1ff · sun #ffa45c · mist #8fa6c9
+  Old token names are kept so every component recolours without edits
+  ("gold" = ice blue, "signal" = sunrise orange).
+  --color-base is transparent on purpose: any element using bg-base lets the lake show through.
 */
 @theme {
-  --color-base: #070817;
-  --color-sidebar: #0a0c22;
-  --color-card: #0f1236;
-  --color-line: #1d2370;
+  --color-base: transparent;
+  --color-sidebar: #070d1f99;
+  --color-card: #0b1430b3;
+  --color-line: #9fcaff2e;
 
-  --color-text: #eceeff;
-  --color-mute: #8d93d0;
+  --color-text: #e8f1ff;
+  --color-mute: #8fa6c9;
 
-  --color-klein: #3b4bff;
-  --color-gold: #e9ff7a;
-  --color-gold-hi: #f6ffc4;
-  --color-gold-deep: #a6c22e;
+  --color-klein: #5aa2ff;
+  --color-gold: #a9d6ff;
+  --color-gold-hi: #dcefff;
+  --color-gold-deep: #5f9fe0;
 
-  --color-signal: #ff3d8b;
-  --color-danger: #ff3d8b;
+  --color-signal: #ffa45c;
+  --color-danger: #ff6b6b;
 
   --font-brand: "Big Shoulders Display", Impact, "Haettenschweiler", "Arial Narrow Bold", "Arial Narrow", sans-serif;
-  --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Soft, round shapes everywhere the old components use rounded-lg / rounded-xl */
   --radius-lg: 0.9rem;
   --radius-xl: 1.5rem;
   --radius-2xl: 2rem;
@@ -40,7 +41,7 @@ html, body, #root { height: 100%; }
 
 body {
   margin: 0;
-  background: var(--color-base);
+  background: #070d1f;
   color: var(--color-text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -48,16 +49,41 @@ body {
   min-height: 100dvh;
 }
 
-::selection { background: var(--color-gold); color: #070817; }
+/* The lake: fixed behind everything, with a vignette so the wordmark and composer stay legible */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(7, 13, 31, 0.45) 0%, rgba(7, 13, 31, 0) 28%, rgba(7, 13, 31, 0) 62%, rgba(7, 13, 31, 0.7) 100%),
+    radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(7, 13, 31, 0.55) 100%),
+    url("/lake.jpg") 62% center / cover no-repeat;
+}
 
-* { scrollbar-width: thin; scrollbar-color: #1d2370 transparent; }
+::selection { background: var(--color-gold); color: #070d1f; }
+
+.awaiting, .awaiting *, .wordmark, .wordmark *, .reactor, .pre, .pre-word, .pre-word *, .roll, .roll *, .cur,
+.pill-caret, .fill-btn, button, aside, header, nav, label {
+  -webkit-user-select: none;
+  user-select: none;
+}
+textarea, input, pre, code, .select-text {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+* { scrollbar-width: thin; scrollbar-color: #2a4a8a transparent; }
 
 :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
 textarea:focus-visible { outline: none; }
 
+/* Primary buttons (send arrow etc.): glowing ice-blue disc */
 .metal {
-  background: var(--color-gold);
-  color: #070817;
+  background: linear-gradient(180deg, #c4e3ff 0%, #6db3ff 100%);
+  color: #06102a;
+  box-shadow: 0 0 18px rgba(120, 190, 255, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 /* Film grain */
@@ -67,12 +93,12 @@ textarea:focus-visible { outline: none; }
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.08;
+  opacity: 0.05;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-/* ---------- Living background: three soft, morphing blobs ---------- */
+/* ---------- Atmosphere: drifting mist, moon glow and sunrise glow over the photo ---------- */
 
 .blob {
   position: absolute;
@@ -80,27 +106,27 @@ textarea:focus-visible { outline: none; }
   border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%;
   will-change: transform;
 }
-.blob.b1 {
-  width: 62vmax; height: 62vmax; left: -22vmax; bottom: -30vmax;
-  background: radial-gradient(closest-side, rgba(59, 75, 255, 0.55), transparent 72%);
-  animation: drift-a 26s ease-in-out infinite, morph 17s ease-in-out infinite;
+.blob.b1 { /* mist over the water */
+  width: 70vmax; height: 36vmax; left: -20vmax; bottom: -8vmax;
+  background: radial-gradient(closest-side, rgba(170, 200, 240, 0.18), transparent 74%);
+  animation: drift-a 34s ease-in-out infinite, morph 21s ease-in-out infinite;
 }
-.blob.b2 {
-  width: 44vmax; height: 44vmax; right: -16vmax; top: -22vmax;
-  background: radial-gradient(closest-side, rgba(255, 61, 139, 0.38), transparent 72%);
+.blob.b2 { /* moon glow */
+  width: 34vmax; height: 34vmax; right: -6vmax; top: -14vmax;
+  background: radial-gradient(closest-side, rgba(150, 200, 255, 0.22), transparent 72%);
   animation: drift-b 31s ease-in-out infinite, morph 23s ease-in-out infinite reverse;
 }
-.blob.b3 {
-  width: 26vmax; height: 26vmax; left: 38%; top: 30%;
-  background: radial-gradient(closest-side, rgba(233, 255, 122, 0.12), transparent 72%);
-  animation: drift-a 19s ease-in-out infinite reverse, morph 29s ease-in-out infinite;
+.blob.b3 { /* sunrise glow */
+  width: 24vmax; height: 24vmax; right: 2vmax; top: 48%;
+  background: radial-gradient(closest-side, rgba(255, 164, 92, 0.22), transparent 72%);
+  animation: drift-a 24s ease-in-out infinite reverse, morph 29s ease-in-out infinite;
 }
 
 /* ---------- Hero ---------- */
 
 .stage { --px: 0; --py: 0; position: relative; overflow: hidden; }
 
-/* Huge outlined wordmark: draws in once, then only reacts to the pointer */
+/* Huge glowing outlined wordmark: fades into focus once, then only reacts to the pointer */
 .stage { container-type: inline-size; }
 .wordmark {
   position: absolute;
@@ -116,10 +142,13 @@ textarea:focus-visible { outline: none; }
   font-size: 13vw;
   font-size: clamp(3rem, 17cqw, 13rem);
   line-height: 1;
-  color: transparent;
-  letter-spacing: 0.02em;
-  -webkit-text-stroke: 1.5px rgba(59, 75, 255, 0.55);
-  transition: -webkit-text-stroke-color 0.7s var(--ease-out);
+  color: rgba(200, 225, 255, 0.05);
+  letter-spacing: 0.04em;
+  -webkit-text-stroke: 2px rgba(200, 228, 255, 0.92);
+  filter:
+    drop-shadow(0 0 3px rgba(150, 205, 255, 0.9))
+    drop-shadow(0 0 20px rgba(90, 162, 255, 0.55));
+  transition: -webkit-text-stroke-color 0.7s var(--ease-out), filter 0.7s var(--ease-out);
 }
 .wordmark span {
   display: inline-block;
@@ -129,19 +158,29 @@ textarea:focus-visible { outline: none; }
   animation: fade-focus 1.3s var(--ease-out) forwards;
   animation-delay: calc(2.4s + var(--i) * 90ms);
 }
-.stage.awake .wordmark { -webkit-text-stroke-color: rgba(233, 255, 122, 0.6); }
+.stage.awake .wordmark {
+  -webkit-text-stroke-color: #ffffff;
+  filter:
+    drop-shadow(0 0 4px rgba(190, 225, 255, 1))
+    drop-shadow(0 0 28px rgba(110, 175, 255, 0.75));
+}
 .stage.awake .reactor svg { transform: scale(1.05); }
-.stage.awake .pill-caret { background: var(--color-gold); box-shadow: 0 0 14px var(--color-gold); }
+.stage.awake .pill-caret { background: var(--color-signal); box-shadow: 0 0 14px var(--color-signal); }
 .reactor svg { transition: transform 0.7s var(--ease-out); }
 
+/* Rings: pale ice line work. Anything in the SVG that uses currentColor or the gold token picks this up. */
 .reactor {
   width: min(86vw, 30rem);
   aspect-ratio: 1;
   position: relative;
+  color: var(--color-gold-hi);
   transform: translate3d(calc(var(--px) * 16px), calc(var(--py) * 16px), 0);
   transition: transform 0.5s var(--ease-out);
 }
-.reactor svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.reactor svg {
+  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+  filter: drop-shadow(0 0 6px rgba(130, 195, 255, 0.7));
+}
 .ring { transform-box: fill-box; transform-origin: center; will-change: transform; }
 .ring-a { animation: spin 34s linear infinite reverse; }
 .ring-b { animation: spin 16s linear infinite; }
@@ -152,13 +191,13 @@ textarea:focus-visible { outline: none; }
 .awaiting {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.015em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   font-size: clamp(1.2rem, 5vw, 1.9rem);
-  line-height: 1.05;
+  line-height: 1.15;
   text-align: center;
-  color: var(--color-text);
-  filter: drop-shadow(0 0 16px rgba(233, 255, 122, 0.3));
+  color: #ffffff;
+  filter: drop-shadow(0 0 14px rgba(120, 185, 255, 0.55)) drop-shadow(0 2px 6px rgba(3, 8, 24, 0.6));
 }
 .awaiting .ln { display: block; overflow: hidden; padding: 0.1em 0.12em; }
 .awaiting .ln > span {
@@ -174,12 +213,12 @@ textarea:focus-visible { outline: none; }
   height: 0.9em;
   margin-left: 0.22em;
   border-radius: 999px;
-  background: var(--color-signal);
-  box-shadow: 0 0 14px var(--color-signal);
+  background: var(--color-gold);
+  box-shadow: 0 0 14px var(--color-gold);
   animation: blink 1s steps(1) infinite;
 }
 
-/* ---------- Splash ---------- */
+/* ---------- Splash: night curtain, ice-blue lettering, lifts to reveal the lake ---------- */
 
 .pre {
   position: fixed;
@@ -187,8 +226,8 @@ textarea:focus-visible { outline: none; }
   z-index: 10000;
   display: grid;
   place-items: center;
-  background: var(--color-gold);
-  color: #070817;
+  background: radial-gradient(90% 70% at 50% 60%, #12224a 0%, #070d1f 70%);
+  color: var(--color-gold-hi);
   border-radius: 0 0 50% 50% / 0 0 14vw 14vw;
   animation: curtain 0.95s var(--ease-io) 1.5s forwards;
   will-change: transform;
@@ -200,9 +239,10 @@ textarea:focus-visible { outline: none; }
   font-family: var(--font-brand);
   text-transform: uppercase;
   font-weight: 900;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   font-size: clamp(3rem, 15vw, 9rem);
   line-height: 1.1;
+  filter: drop-shadow(0 0 18px rgba(110, 175, 255, 0.6));
 }
 .pre-word span {
   display: inline-block;
@@ -211,10 +251,11 @@ textarea:focus-visible { outline: none; }
   animation-delay: calc(var(--i) * 70ms + 0.1s);
 }
 
-/* ---------- Cursor (fine pointers only): custom cursor everywhere, system cursor hidden ---------- */
+/* ---------- Cursor (fine pointers only) ---------- */
 
 html.has-cursor, html.has-cursor * { cursor: none !important; }
-html.has-cursor textarea, html.has-cursor input { cursor: none !important; }
+html.has-cursor textarea { cursor: text !important; }
+html:has(textarea:hover) .cur { opacity: 0 !important; }
 .cur {
   position: fixed;
   left: 0; top: 0;
@@ -223,34 +264,31 @@ html.has-cursor textarea, html.has-cursor input { cursor: none !important; }
   opacity: 0;
   transition: opacity 0.3s, color 0.25s;
 }
-.cur.dot { width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--color-gold); }
+.cur.dot { width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--color-gold-hi); box-shadow: 0 0 8px var(--color-gold); }
 .cur.ring { width: 26px; height: 26px; margin: -13px 0 0 -13px; color: var(--color-gold); border: 0; background: none; box-shadow: none; outline: 0; }
 .cur.ring svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .cur.ring.hot { color: var(--color-signal); }
 
-/* ---------- Non-selectable decorative text ---------- */
-
-.awaiting, .awaiting *,
-.wordmark, .wordmark *,
-.pre, .pre *,
-.reactor, .reactor *,
-.roll, .roll *,
-.fill-btn, .fill-btn *,
-.pill-caret {
-  -webkit-user-select: none;
-  user-select: none;
-}
-
 /* ---------- Chat bits ---------- */
 
-.composer { transition: border-color 0.3s var(--ease-out), box-shadow 0.4s var(--ease-out); }
-.composer:focus-within {
-  border-color: var(--color-gold);
-  box-shadow: 0 0 0 4px rgba(233, 255, 122, 0.12), 0 18px 50px -14px rgba(59, 75, 255, 0.8);
+/* The composer is frosted glass floating over the water */
+.composer {
+  background-color: rgba(8, 16, 40, 0.42);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border-color: rgba(160, 205, 255, 0.5);
+  box-shadow: 0 0 0 1px rgba(120, 180, 255, 0.12), 0 0 26px -4px rgba(90, 162, 255, 0.45);
+  transition: border-color 0.3s var(--ease-out), box-shadow 0.4s var(--ease-out), background-color 0.3s;
 }
+.composer:focus-within {
+  border-color: var(--color-gold-hi);
+  background-color: rgba(8, 16, 40, 0.6);
+  box-shadow: 0 0 0 4px rgba(169, 214, 255, 0.14), 0 0 40px -2px rgba(90, 162, 255, 0.7);
+}
+.composer textarea::placeholder { color: rgba(220, 235, 255, 0.7); }
 .magnet { transition: transform 0.3s var(--ease-out), opacity 0.2s; }
 
-/* Pill that floods pink from below on hover */
+/* Pill that floods sunrise-orange from below on hover */
 .fill-btn { position: relative; overflow: hidden; isolation: isolate; }
 .fill-btn::before {
   content: "";
@@ -263,7 +301,7 @@ html.has-cursor textarea, html.has-cursor input { cursor: none !important; }
   transition: transform 0.5s var(--ease-out);
 }
 @media (hover: hover) {
-  .fill-btn:hover { color: #070817; }
+  .fill-btn:hover { color: #070d1f; }
   .fill-btn:hover::before { transform: translateY(-62%); }
 }
 
@@ -277,7 +315,8 @@ html.has-cursor textarea, html.has-cursor input { cursor: none !important; }
   margin-left: 4px;
   vertical-align: text-bottom;
   border-radius: 999px;
-  background: var(--color-signal);
+  background: var(--color-gold);
+  box-shadow: 0 0 10px var(--color-gold);
   animation: blink 0.9s steps(1) infinite;
 }
 
@@ -287,11 +326,11 @@ html.has-cursor textarea, html.has-cursor input { cursor: none !important; }
 @keyframes fade-focus { from { opacity: 0; filter: blur(14px); } to { opacity: 1; filter: blur(0); } }
 @keyframes drift-a {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(0) scale(1); }
-  50% { transform: translate3d(7vw, -6vh, 0) rotate(40deg) scale(1.14); }
+  50% { transform: translate3d(7vw, -4vh, 0) rotate(20deg) scale(1.12); }
 }
 @keyframes drift-b {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(0) scale(1); }
-  50% { transform: translate3d(-8vw, 8vh, 0) rotate(-35deg) scale(0.9); }
+  50% { transform: translate3d(-5vw, 5vh, 0) rotate(-20deg) scale(0.92); }
 }
 @keyframes morph {
   0%, 100% { border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%; }
@@ -320,6 +359,10 @@ html.has-cursor textarea, html.has-cursor input { cursor: none !important; }
 
 /* ---------- Collapsible sidebar (desktop). On small screens the wrapper vanishes. ---------- */
 .sidebar-wrap { display: contents; }
+.sidebar-wrap aside {
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
 @media (min-width: 1024px) {
   .sidebar-wrap {
     display: block;
@@ -332,10 +375,24 @@ html.has-cursor textarea, html.has-cursor input { cursor: none !important; }
   .sidebar-wrap.collapsed { width: 0; visibility: hidden; transition: width 0.55s var(--ease-io), visibility 0s linear 0.55s; }
 }
 
-/* ---------- Text roll: label slides up and the lime copy takes its place ---------- */
+/* ---------- Text roll: label slides up and the ice-blue copy takes its place ---------- */
 .roll { display: inline-block; overflow: hidden; height: 1.25em; line-height: 1.25em; vertical-align: bottom; }
 .roll > span { display: block; transition: transform 0.55s var(--ease-out); }
 .roll > span::after { content: attr(data-t); display: block; color: var(--color-gold); }
+/* The inner span holds two stacked lines (the label and its ::after copy), so it is twice as tall as the
+   window. Moving it by -50% of its own height shifts exactly one line; -100% pushed both lines out of view. */
 .roll:hover > span,
-.rollhost:hover .roll > span { transform: translateY(-100%); }
+.rollhost:hover .roll > span { transform: translateY(-50%); }
 @media (prefers-reduced-motion: reduce) { .roll > span { transition: none; } }
+
+/* ---------- Reactor glow ---------- */
+.reactor .orb { filter: drop-shadow(0 0 6px #bfe2ff) drop-shadow(0 0 14px #5aa2ff); }
+.stage.awake .reactor .orb { fill: #ffd2a6; filter: drop-shadow(0 0 8px #ffa45c) drop-shadow(0 0 18px #ffa45c); }
+
+/* ---------- Side panels (providers, devices): frosted glass over the lake ---------- */
+.u-overlay .u-panel {
+  background: rgba(7, 13, 31, 0.8);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+.u-overlay { background: rgba(3, 8, 24, 0.5); }

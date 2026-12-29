@@ -25,10 +25,14 @@ export default function ChatInput({ onSend, onStop, generating, focusKey, onTypi
     onTyping?.(value.length > 0)
   }, [value, onTyping])
 
-  const submit = () => {
+  const submit = async () => {
     if (!value.trim() || generating) return
-    onSend(value)
+    const text = value
     setValue('')
+    // onSend resolves to false when the message could not be sent: put the text back unless the
+    // person has already started typing something else.
+    const ok = await onSend(text)
+    if (ok === false) setValue((v) => (v === '' ? text : v))
   }
 
   const onKeyDown = (e) => {
@@ -51,7 +55,7 @@ export default function ChatInput({ onSend, onStop, generating, focusKey, onTypi
           onKeyDown={onKeyDown}
           placeholder="Give an order"
           aria-label="Message Archon"
-          className="max-h-[200px] min-h-[44px] flex-1 resize-none bg-transparent px-4 py-3 text-[15px] leading-snug text-text outline-none placeholder:text-mute"
+          className="max-h-[200px] min-h-[44px] flex-1 resize-none bg-transparent px-4 py-3 text-base leading-snug sm:text-[15px] text-text outline-none placeholder:text-mute"
         />
         <button
           ref={magnet}

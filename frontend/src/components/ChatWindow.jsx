@@ -3,7 +3,7 @@ import Hero from './Hero'
 import MessageBubble from './MessageBubble'
 import ChatInput from './ChatInput'
 
-export default function ChatWindow({ chat, generating, onSend, onStop, onClear, onOpenSidebar, sidebarCollapsed, onToggleSidebar }) {
+export default function ChatWindow({ chat, generating, loading, notice, onDismissNotice, onSend, onStop, onClear, onOpenSidebar, sidebarCollapsed, onToggleSidebar, onOpenUsage }) {
   const [typing, setTyping] = useState(false)
   const scroller = useRef(null)
   const messages = chat?.messages ?? []
@@ -21,7 +21,7 @@ export default function ChatWindow({ chat, generating, onSend, onStop, onClear, 
 
   return (
     <section className="relative z-10 flex min-w-0 flex-1 flex-col">
-      <header className="flex h-16 shrink-0 items-center gap-3 px-5 sm:px-7">
+      <header className="flex h-[calc(4rem+env(safe-area-inset-top))] shrink-0 items-center gap-3 px-5 pt-[env(safe-area-inset-top)] sm:px-7">
         {/* Phones and tablets: open the drawer */}
         <button
           type="button"
@@ -50,28 +50,54 @@ export default function ChatWindow({ chat, generating, onSend, onStop, onClear, 
         <h2 className="m-0 truncate font-display text-sm font-bold">
           {chat?.title ?? 'New conversation'}
         </h2>
-        {!empty && (
+
+        <div className="ml-auto flex items-center gap-2">
+          {/* Providers and usage: always reachable, even with the sidebar hidden */}
           <button
             type="button"
-            onClick={() => onClear(chat?.id)}
-            className="fill-btn ml-auto rounded-full border border-line px-4 py-1.5 text-sm text-mute"
+            onClick={onOpenUsage}
+            aria-label="Providers and usage"
+            title="Providers and usage"
+            className="grid h-10 w-10 place-items-center rounded-full text-mute transition-colors hover:text-gold"
           >
-            Clear
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 19V10M10 19V5M16 19v-7M22 19H2" />
+            </svg>
           </button>
-        )}
+          {!empty && (
+            <button
+              type="button"
+              onClick={() => onClear(chat?.id)}
+              className="fill-btn rounded-full border border-line px-4 py-1.5 text-sm text-mute"
+            >
+              Clear
+            </button>
+          )}
+        </div>
       </header>
 
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto" aria-live="polite">
-        {empty ? (
+        {empty && loading ? null : empty ? (
           <Hero awake={typing} />
         ) : (
           <div className="mx-auto flex w-full max-w-3xl flex-col gap-7 px-5 py-8">
             {messages.map((m, i) => (
-              <MessageBubble key={m.id ?? i} message={m} />
+              <MessageBubble key={m.key ?? m.id ?? i} message={m} />
             ))}
           </div>
         )}
       </div>
+
+      {notice && (
+        <div role="alert" className="mx-auto mb-1 flex w-full max-w-3xl items-start gap-3 px-5 sm:px-6">
+          <p className="m-0 flex-1 rounded-2xl border border-signal bg-card/90 px-4 py-2.5 text-[13px] leading-relaxed text-signal backdrop-blur-md">
+            {notice}
+          </p>
+          <button type="button" onClick={onDismissNotice} aria-label="Dismiss" className="mt-1.5 rounded-full px-2 py-1 text-xs text-mute hover:text-text">
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <ChatInput onSend={onSend} onStop={onStop} generating={generating} focusKey={chat?.id} onTyping={onTyping} />
     </section>

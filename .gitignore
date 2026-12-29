@@ -24,3 +24,7 @@ chroma_db/
 .vscode/
 .idea
 .DS_Store
+
+
+#backend
+backend/data/
